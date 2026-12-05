@@ -135,9 +135,9 @@ extension `Projection Tests` {
                 let clip = projection.clip(point)
                 (0..<4).forEach { row in
                     var expected = 0.0
-                    (0..<3).forEach { column in expected += rows[row][column] * point[column] }
+                    (0..<3).forEach { column in expected += rows[row][column] * point[Ordinal(UInt(column))] }
                     expected += rows[row][3]
-                    #expect(clip[row] == expected)
+                    #expect(clip[Ordinal(UInt(row))] == expected)
                 }
             }
         }
@@ -197,7 +197,7 @@ extension `Projection Tests` {
             }
             #expect(throws: Projection<Double>.Error.empty) {
                 try Projection<Double>.perspective(
-                    fieldOfView: Radian(_unchecked: 4),
+                    fieldOfView: Angle.Radian.Value(_unchecked: 4),
                     aspect: 1,
                     near: 1,
                     far: 2,
@@ -237,7 +237,7 @@ extension `Projection Tests` {
 
         @Test(arguments: [0.1, 0.6, 1.2, 2.5])
         func `The focal length and the field of view are inverse for a viewport height`(fieldOfView: Double) {
-            let focalLength = Projection<Double>.focal(fieldOfView: Radian(_unchecked: fieldOfView), height: 1080)
+            let focalLength = Projection<Double>.focal(fieldOfView: Angle.Radian.Value(_unchecked: fieldOfView), height: 1080)
             #expect(abs(Projection<Double>.field(focal: focalLength, height: 1080).underlying - fieldOfView) < 1e-12)
             let back = Projection<Double>.focal(
                 fieldOfView: Projection<Double>.field(focal: 1500, height: 1080),
@@ -248,7 +248,7 @@ extension `Projection Tests` {
 
         @Test
         func `The focal length scales a length at a distance into the viewport`() throws {
-            let fieldOfView = Radian<Double>(_unchecked: 0.7)
+            let fieldOfView = Angle.Radian.Value<Double>(_unchecked: 0.7)
             let focalLength = Projection<Double>.focal(fieldOfView: fieldOfView, height: 1080)
             let projection = try Projection<Double>.perspective(
                 fieldOfView: fieldOfView,

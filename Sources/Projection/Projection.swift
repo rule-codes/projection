@@ -98,7 +98,7 @@ extension Projection {
         return Vector(
             InlineArray { row in
                 var result: Scalar = .zero
-                (0..<3).forEach { column in result += rows[row][column] * point[column] }
+                (0..<3).forEach { column in result += rows[row][column] * point[Ordinal(UInt(column))] }
                 result += rows[row][3]
                 return result
             }
@@ -256,7 +256,7 @@ extension Projection where Scalar: Trigonometry.Circular {
 
     @inlinable
     public static func perspective(
-        fieldOfView: Radian<Scalar>,
+        fieldOfView: Angle.Radian.Value<Scalar>,
         aspect: Scalar,
         near: Scalar,
         far: Scalar,
@@ -283,15 +283,15 @@ extension Projection where Scalar: Trigonometry.Circular {
     /// of view, `height / 2 / tan(fieldOfView / 2)`, in the unit of `height`. For a viewport height in pixels
     /// it is the focal length in pixels, so a length `l` at distance `d` spans `l · focal / d` pixels.
     @inlinable
-    public static func focal(fieldOfView: Radian<Scalar>, height: Scalar) -> Scalar {
+    public static func focal(fieldOfView: Angle.Radian.Value<Scalar>, height: Scalar) -> Scalar {
         height / 2 / Scalar.tan(fieldOfView.underlying / 2)
     }
 
     /// The vertical field of view in which a window of `height` at distance `focal` fills the view,
     /// `2 · atan(height / 2 / focal)`: the inverse of `focal(fieldOfView:height:)`.
     @inlinable
-    public static func field(focal: Scalar, height: Scalar) -> Radian<Scalar> {
-        Radian(_unchecked: 2 * Scalar.atan(height / 2 / focal))
+    public static func field(focal: Scalar, height: Scalar) -> Angle.Radian.Value<Scalar> {
+        Angle.Radian.Value(_unchecked: 2 * Scalar.atan(height / 2 / focal))
     }
 }
 
