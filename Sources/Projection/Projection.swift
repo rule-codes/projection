@@ -98,7 +98,7 @@ extension Projection {
         return Vector(
             InlineArray { row in
                 var result: Scalar = .zero
-                (0..<3).forEach { column in result += rows[row][column] * point[Ordinal(UInt(column))] }
+                for column in (0..<3) { result += rows[row][column] * point[Ordinal(UInt(column))] }
                 result += rows[row][3]
                 return result
             }

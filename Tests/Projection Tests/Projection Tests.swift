@@ -133,9 +133,9 @@ extension `Projection Tests` {
                 let rows = projection.coefficients
                 let point = Point<3, Double>(x: 0.75, y: -1.5, z: -9)
                 let clip = projection.clip(point)
-                (0..<4).forEach { row in
+                for row in (0..<4) {
                     var expected = 0.0
-                    (0..<3).forEach { column in expected += rows[row][column] * point[Ordinal(UInt(column))] }
+                    for column in (0..<3) { expected += rows[row][column] * point[Ordinal(UInt(column))] }
                     expected += rows[row][3]
                     #expect(clip[Ordinal(UInt(row))] == expected)
                 }
