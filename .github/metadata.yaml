@@ -1,9 +1,0 @@
-description: "Perspective and orthographic projection for Swift: a view volume mapped to normalised coordinates, with its inverse."
-topics:
-  - primitives
-  - projection
-  - geometry
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
