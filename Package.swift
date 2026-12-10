@@ -8,6 +8,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/angle", branch: "main"),
         .package(url: "https://github.com/rule-codes/direction", branch: "main"),
+        .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
         .package(url: "https://github.com/rule-codes/point", branch: "main"),
         .package(url: "https://github.com/rule-codes/trigonometry", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
@@ -26,7 +27,8 @@ let package = Package(
         .testTarget(
             name: "Projection Tests",
             dependencies: [
-                .target(name: "Projection")
+                .target(name: "Projection"),
+                .product(name: "Numeric", package: "numeric"),
             ]
         ),
     ],
