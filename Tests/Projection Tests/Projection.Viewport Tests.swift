@@ -5,17 +5,17 @@ import Testing
 extension `Projection Tests` {
     @Suite
     struct `Viewport contracts` {
-        @Test(arguments: Projection<Double>.Viewport.Direction.allCases)
-        func `The normalised corners land on the viewport's corners`(direction: Projection<Double>.Viewport.Direction) throws {
+        @Test(arguments: Direction.Vertical.allCases)
+        func `The normalised corners land on the viewport's corners`(direction: Direction.Vertical) throws {
             let viewport = try Projection<Double>.Viewport(x: 10, y: 20, width: 640, height: 480, direction: direction)
-            let (least, greatest) = direction == .down ? (20.0, 500.0) : (500.0, 20.0)
+            let (least, greatest) = direction == .downward ? (20.0, 500.0) : (500.0, 20.0)
             #expect(viewport.point(Point(x: -1, y: 1)) == Point(x: 10, y: least))
             #expect(viewport.point(Point(x: 1, y: -1)) == Point(x: 650, y: greatest))
             #expect(viewport.point(Point(x: 0, y: 0)) == Point(x: 330, y: 260))
         }
 
-        @Test(arguments: Projection<Double>.Viewport.Direction.allCases)
-        func `The viewport map and its inverse round trip`(direction: Projection<Double>.Viewport.Direction) throws {
+        @Test(arguments: Direction.Vertical.allCases)
+        func `The viewport map and its inverse round trip`(direction: Direction.Vertical) throws {
             let viewport = try Projection<Double>.Viewport(x: -3.5, y: 7, width: 1920, height: 1080, direction: direction)
             for x in stride(from: -1.5, through: 1.5, by: 0.125) {
                 for y in stride(from: -1.5, through: 1.5, by: 0.125) {
@@ -31,13 +31,13 @@ extension `Projection Tests` {
         @Test
         func `An empty or non-finite viewport is rejected, and coding keeps a valid one`() throws {
             typealias V = Projection<Double>.Viewport
-            #expect(throws: Projection<Double>.Error.empty) { try V(x: 0, y: 0, width: 0, height: 1, direction: .down) }
-            #expect(throws: Projection<Double>.Error.empty) { try V(x: 0, y: 0, width: 1, height: -1, direction: .up) }
-            #expect(throws: Projection<Double>.Error.nonfinite) { try V(x: .nan, y: 0, width: 1, height: 1, direction: .up) }
-            #expect(throws: Projection<Double>.Error.nonfinite) { try V(x: 0, y: 0, width: .infinity, height: 1, direction: .up) }
-            let viewport = try V(x: 1, y: 2, width: 3, height: 4, direction: .down)
+            #expect(throws: Projection<Double>.Error.empty) { try V(x: 0, y: 0, width: 0, height: 1, direction: .downward) }
+            #expect(throws: Projection<Double>.Error.empty) { try V(x: 0, y: 0, width: 1, height: -1, direction: .upward) }
+            #expect(throws: Projection<Double>.Error.nonfinite) { try V(x: .nan, y: 0, width: 1, height: 1, direction: .upward) }
+            #expect(throws: Projection<Double>.Error.nonfinite) { try V(x: 0, y: 0, width: .infinity, height: 1, direction: .upward) }
+            let viewport = try V(x: 1, y: 2, width: 3, height: 4, direction: .downward)
             #expect(try JSONDecoder().decode(V.self, from: try JSONEncoder().encode(viewport)) == viewport)
-            let invalid = Data(#"{"x":0,"y":0,"width":0,"height":1,"direction":"down"}"#.utf8)
+            let invalid = Data(#"{"x":0,"y":0,"width":0,"height":1,"direction":{"downward":{}}}"#.utf8)
             #expect(throws: DecodingError.self) { try JSONDecoder().decode(V.self, from: invalid) }
         }
     }

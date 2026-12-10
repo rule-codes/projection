@@ -7,6 +7,7 @@ let package = Package(
     products: [.library(name: "Projection", targets: ["Projection"])],
     dependencies: [
         .package(url: "https://github.com/rule-codes/angle", branch: "main"),
+        .package(url: "https://github.com/rule-codes/direction", branch: "main"),
         .package(url: "https://github.com/rule-codes/point", branch: "main"),
         .package(url: "https://github.com/rule-codes/trigonometry", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
@@ -16,6 +17,7 @@ let package = Package(
             name: "Projection",
             dependencies: [
                 .product(name: "Angle", package: "angle"),
+                .product(name: "Direction", package: "direction"),
                 .product(name: "Point", package: "point"),
                 .product(name: "Trigonometry", package: "trigonometry"),
                 .product(name: "Vector", package: "vector"),

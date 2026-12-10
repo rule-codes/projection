@@ -11,10 +11,10 @@ extension Projection {
         public let width: Scalar
         public let height: Scalar
         /// Which way the image's y grows, and so which edge a normalised y of 1 lands on.
-        public let direction: Direction
+        public let direction: Direction.Vertical
 
         @inlinable
-        public init(x: Scalar, y: Scalar, width: Scalar, height: Scalar, direction: Direction) throws(Error) {
+        public init(x: Scalar, y: Scalar, width: Scalar, height: Scalar, direction: Direction.Vertical) throws(Error) {
             guard x.isFinite, y.isFinite, width.isFinite, height.isFinite else { throw .nonfinite }
             guard width > 0, height > 0 else { throw .empty }
             self.x = x
@@ -39,8 +39,8 @@ extension Projection.Viewport {
     public func point(_ normalized: Point<2, Scalar>) -> Point<2, Scalar> {
         let across = x + (normalized.x + 1) / 2 * width
         switch direction {
-        case .down: return Point(x: across, y: y + (1 - normalized.y) / 2 * height)
-        case .up: return Point(x: across, y: y + (normalized.y + 1) / 2 * height)
+        case .downward: return Point(x: across, y: y + (1 - normalized.y) / 2 * height)
+        case .upward: return Point(x: across, y: y + (normalized.y + 1) / 2 * height)
         }
     }
 
@@ -50,8 +50,8 @@ extension Projection.Viewport {
     public func normalized(_ point: Point<2, Scalar>) -> Point<2, Scalar> {
         let across = 2 * (point.x - x) / width - 1
         switch direction {
-        case .down: return Point(x: across, y: 1 - 2 * (point.y - y) / height)
-        case .up: return Point(x: across, y: 2 * (point.y - y) / height - 1)
+        case .downward: return Point(x: across, y: 1 - 2 * (point.y - y) / height)
+        case .upward: return Point(x: across, y: 2 * (point.y - y) / height - 1)
         }
     }
 }
@@ -83,7 +83,7 @@ extension Projection.Viewport {
                     y: try container.decode(Scalar.self, forKey: .y),
                     width: try container.decode(Scalar.self, forKey: .width),
                     height: try container.decode(Scalar.self, forKey: .height),
-                    direction: try container.decode(Direction.self, forKey: .direction)
+                    direction: try container.decode(Direction.Vertical.self, forKey: .direction)
                 )
             } catch let error as Projection.Error {
                 throw DecodingError.dataCorrupted(

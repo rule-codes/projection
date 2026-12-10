@@ -359,7 +359,7 @@ extension `Projection Tests` {
             #expect(perspective.radius(of: -1, at: Point(x: 0, y: 0, z: -5)) == nil)
             #expect(perspective.radius(of: .nan, at: Point(x: 0, y: 0, z: -5)) == nil)
             #expect(perspective.radius(of: 0, at: Point(x: 0, y: 0, z: -5)) == 0)
-            let viewport = try Projection<Double>.Viewport(x: 0, y: 0, width: 1920, height: 1080, direction: .down)
+            let viewport = try Projection<Double>.Viewport(x: 0, y: 0, width: 1920, height: 1080, direction: .downward)
             let normalized = try #require(perspective.radius(of: 1, at: Point(x: 0, y: 0, z: -5)))
             #expect(perspective.radius(of: 1, at: Point(x: 0, y: 0, z: -5), in: viewport) == normalized * 540)
         }
