@@ -47,22 +47,23 @@ extension Projection {
         let width = right - left
         let height = top - bottom
         let range = far - near
+        let two: Scalar = 2
         var rows = InlineArray<4, InlineArray<4, Scalar>>(repeating: InlineArray(repeating: 0))
         switch kind {
         case .perspective:
-            rows[0][0] = 2 * near / width
+            rows[0][0] = two * near / width
             rows[0][2] = (right + left) / width
-            rows[1][1] = 2 * near / height
+            rows[1][1] = two * near / height
             rows[1][2] = (top + bottom) / height
             rows[3][2] = -1
             switch (depth, far.isFinite) {
             case (.symmetric, true):
                 rows[2][2] = -(far + near) / range
-                rows[2][3] = -2 * far * near / range
+                rows[2][3] = -two * far * near / range
 
             case (.symmetric, false):
                 rows[2][2] = -1
-                rows[2][3] = -2 * near
+                rows[2][3] = -two * near
 
             case (.unit, true):
                 rows[2][2] = -far / range
@@ -95,14 +96,13 @@ extension Projection {
     @inlinable
     public func clip(_ point: Point<3, Scalar>) -> Vector<4, Scalar> {
         let rows = coefficients
-        return Vector(
-            InlineArray { row in
-                var result: Scalar = .zero
-                for column in (0..<3) { result += rows[row][column] * point.coordinates.components[column] }
-                result += rows[row][3]
-                return result
-            }
-        )
+        func component(_ row: InlineArray<4, Scalar>) -> Scalar {
+            var result: Scalar = .zero
+            for column in (0..<3) { result += row[column] * point.coordinates.components[column] }
+            result += row[3]
+            return result
+        }
+        return Vector([component(rows[0]), component(rows[1]), component(rows[2]), component(rows[3])])
     }
 
     @inlinable
@@ -166,9 +166,8 @@ extension Projection {
         let scale = coefficients[1][1]
         guard kind == .perspective else { return scale * radius }
         let ahead = -center.z
-        guard ahead > radius else { return nil }
         let room = ((ahead - radius) * (ahead + radius)).squareRoot()
-        guard room > 0 else { return nil }
+        guard ahead.sign == .plus, room > 0 else { return nil }
         return scale * radius / room
     }
 
@@ -181,9 +180,10 @@ extension Projection {
     public func interpolated(to other: Self, at share: Scalar) -> Self {
         if share == 0 { return self }
         if share == 1 { return other }
+        let one: Scalar = 1
         let step = share < 1 ? self : other
         guard kind == other.kind, depth == other.depth else { return step }
-        func along(_ a: Scalar, _ b: Scalar) -> Scalar { a == b ? a : a * (1 - share) + b * share }
+        func along(_ a: Scalar, _ b: Scalar) -> Scalar { a == b ? a : a * (one - share) + b * share }
         do throws(Error) {
             return try Self(
                 kind,
@@ -258,7 +258,8 @@ extension Projection where Scalar: Trigonometry.Circular {
 
     @inlinable
     public static func field(focal: Scalar, height: Scalar) -> Angle.Radian.Value<Scalar> {
-        Angle.Radian.Value(_unchecked: 2 * Scalar.atan(height / 2 / focal))
+        let two: Scalar = 2
+        return Angle.Radian.Value(_unchecked: two * Scalar.atan(height / 2 / focal))
     }
 }
 

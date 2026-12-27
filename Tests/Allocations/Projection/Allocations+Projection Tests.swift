@@ -117,17 +117,22 @@
         func `Projection coding counted by hand`() throws {
             let viewport = try Projection<Swift.Double>.Viewport(x: 0, y: 0, width: 640, height: 480, direction: .downward)
             let projection = try Projection<Swift.Double>.orthographic(width: 8, height: 4, near: 0.5, far: 40, depth: .unit)
-            Source.numbers = ["left": -4, "right": 4, "bottom": -2, "top": 2, "near": 0.5, "far": 40, "width": 640, "height": 480]
-            Source.texts = ["kind": "orthographic", "depth": "unit", "direction": "downward"]
-            #expect(try Projection<Swift.Double>(from: Source(value: 0)) == projection)
-            #expect(try Projection<Swift.Double>.Viewport(from: Source(value: 0)) == viewport)
+            let numbers = ["left": -4, "right": 4, "bottom": -2, "top": 2, "near": 0.5, "far": 40, "width": 640, "height": 480]
+            let source = Source(
+                fields: Fields(
+                    numbers: numbers.merging(["x": 0, "y": 0]) { $1 },
+                    texts: ["kind": "orthographic", "depth": "unit", "direction": "downward"]
+                )
+            )
+            #expect(try Projection<Swift.Double>(from: source) == projection)
+            #expect(try Projection<Swift.Double>.Viewport(from: source) == viewport)
             // CEILING: The keyed container an encoder gives is a box.
             Self.record("Projection.encode(to:)", expected: 1) {
                 do { try projection.encode(to: Sink()) } catch {}
             }
             // CEILING: The keyed container a decoder gives is a box.
             Self.record("Projection.init(from:)", expected: 1) {
-                do { Benchmark.consume(try Projection<Swift.Double>(from: Source(value: 0))) } catch {}
+                do { Benchmark.consume(try Projection<Swift.Double>(from: source)) } catch {}
             }
             // CEILING: The keyed containers an encoder gives are boxes.
             Self.record("Projection.Viewport.encode(to:)", expected: 1) {
@@ -136,7 +141,7 @@
             // CEILING: Each keyed container the decoder gives is a box, and the direction is an enum without raw
             //   values, whose synthesized decoding reads its case from the keys of a nested container.
             Self.record("Projection.Viewport.init(from:)", expected: 6) {
-                do { Benchmark.consume(try Projection<Swift.Double>.Viewport(from: Source(value: 0))) } catch {}
+                do { Benchmark.consume(try Projection<Swift.Double>.Viewport(from: source)) } catch {}
             }
         }
     }

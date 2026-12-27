@@ -49,99 +49,76 @@
             mutating func superEncoder() -> any Encoder { self }
         }
 
+        final class Fields: Sendable {
+            let numbers: [Swift.String: Swift.Double]
+            let texts: [Swift.String: Swift.String]
+
+            init(numbers: [Swift.String: Swift.Double], texts: [Swift.String: Swift.String]) {
+                self.numbers = numbers
+                self.texts = texts
+            }
+        }
+
         struct Source: Decoder, SingleValueDecodingContainer {
             enum Refusal: Swift.Error { case unsupported }
 
             struct Keyed<Key: CodingKey>: KeyedDecodingContainerProtocol {
-                let value: Swift.Double
+                let fields: Fields
+                let key: Swift.String
+
                 var codingPath: [any CodingKey] { [] }
-                var allKeys: [Key] { Key(stringValue: Source.texts[Source.key] ?? "").map { [$0] } ?? [] }
+                var allKeys: [Key] { fields.texts[key].flatMap(Key.init(stringValue:)).map { [$0] } ?? [] }
                 func contains(_: Key) -> Swift.Bool { true }
                 func decodeNil(forKey _: Key) -> Swift.Bool { false }
                 func decode<T: Decodable>(_: T.Type, forKey key: Key) throws -> T {
-                    Source.key = key.stringValue
-                    return try T(from: Source(value: value))
+                    try T(from: Source(fields: fields, key: key.stringValue))
                 }
                 func nestedContainer<Nested: CodingKey>(
                     keyedBy _: Nested.Type,
-                    forKey _: Key
+                    forKey key: Key
                 ) -> KeyedDecodingContainer<Nested> {
-                    KeyedDecodingContainer(Keyed<Nested>(value: value))
+                    KeyedDecodingContainer(Keyed<Nested>(fields: fields, key: key.stringValue))
                 }
-                func nestedUnkeyedContainer(forKey _: Key) -> any UnkeyedDecodingContainer {
-                    Elements(value: value, limit: 2)
+                func nestedUnkeyedContainer(forKey _: Key) throws(Refusal) -> any UnkeyedDecodingContainer {
+                    throw .unsupported
                 }
-                func superDecoder() -> any Decoder { Source(value: value) }
-                func superDecoder(forKey _: Key) -> any Decoder { Source(value: value) }
+                func superDecoder() -> any Decoder { Source(fields: fields, key: key) }
+                func superDecoder(forKey key: Key) -> any Decoder { Source(fields: fields, key: key.stringValue) }
             }
 
-            struct Elements: UnkeyedDecodingContainer {
-                let value: Swift.Double
-                let limit: Swift.Int
-                var currentIndex: Swift.Int = 0
-
-                var codingPath: [any CodingKey] { [] }
-                var count: Swift.Int? { limit }
-                var isAtEnd: Swift.Bool { currentIndex >= limit }
-
-                mutating func decodeNil() -> Swift.Bool { false }
-                mutating func decode<T: Decodable>(_: T.Type) throws -> T {
-                    currentIndex += 1
-                    return try T(from: Source(value: value, count: limit))
-                }
-                mutating func nestedContainer<Nested: CodingKey>(
-                    keyedBy _: Nested.Type
-                ) -> KeyedDecodingContainer<Nested> {
-                    currentIndex += 1
-                    return KeyedDecodingContainer(Keyed<Nested>(value: value))
-                }
-                mutating func nestedUnkeyedContainer() -> any UnkeyedDecodingContainer {
-                    currentIndex += 1
-                    return Elements(value: value, limit: limit)
-                }
-                mutating func superDecoder() -> any Decoder { Source(value: value, count: limit) }
-            }
-
-            // WHY: set before a count and read by its calls only; a keyed container names the key it decodes
-            //   so that a value can depend on it, and the count runs serially.
-            nonisolated(unsafe) static var key: Swift.String = ""
-            // WHY: set before a count and only read during it; the number decoded for a key.
-            nonisolated(unsafe) static var numbers: [Swift.String: Swift.Double] = [:]
-            // WHY: set before a count and only read during it; the text decoded for a key.
-            nonisolated(unsafe) static var texts: [Swift.String: Swift.String] = [:]
-
-            let value: Swift.Double
-            var count: Swift.Int = 2
-
-            var number: Swift.Double { Self.numbers[Self.key] ?? value }
+            let fields: Fields
+            var key: Swift.String = ""
 
             var codingPath: [any CodingKey] { [] }
             var userInfo: [CodingUserInfoKey: Any] { [:] }
 
             func container<Key: CodingKey>(keyedBy _: Key.Type) -> KeyedDecodingContainer<Key> {
-                KeyedDecodingContainer(Keyed<Key>(value: value))
+                KeyedDecodingContainer(Keyed<Key>(fields: fields, key: key))
             }
-            func unkeyedContainer() -> any UnkeyedDecodingContainer { Elements(value: value, limit: count) }
+            func unkeyedContainer() throws(Refusal) -> any UnkeyedDecodingContainer { throw .unsupported }
             func singleValueContainer() -> any SingleValueDecodingContainer { self }
 
             func decodeNil() -> Swift.Bool { false }
-            func decode(_: Swift.Bool.Type) -> Swift.Bool { number != 0 }
             func decode(_: Swift.String.Type) throws(Refusal) -> Swift.String {
-                guard let text = Self.texts[Self.key] else { throw .unsupported }
+                guard let text = fields.texts[key] else { throw .unsupported }
                 return text
             }
-            func decode(_: Swift.Double.Type) -> Swift.Double { number }
-            func decode(_: Swift.Float.Type) -> Swift.Float { Swift.Float(number) }
-            func decode(_: Swift.Int.Type) -> Swift.Int { Swift.Int(number) }
-            func decode(_: Swift.Int8.Type) -> Swift.Int8 { Swift.Int8(number) }
-            func decode(_: Swift.Int16.Type) -> Swift.Int16 { Swift.Int16(number) }
-            func decode(_: Swift.Int32.Type) -> Swift.Int32 { Swift.Int32(number) }
-            func decode(_: Swift.Int64.Type) -> Swift.Int64 { Swift.Int64(number) }
-            func decode(_: Swift.UInt.Type) -> Swift.UInt { Swift.UInt(number) }
-            func decode(_: Swift.UInt8.Type) -> Swift.UInt8 { Swift.UInt8(number) }
-            func decode(_: Swift.UInt16.Type) -> Swift.UInt16 { Swift.UInt16(number) }
-            func decode(_: Swift.UInt32.Type) -> Swift.UInt32 { Swift.UInt32(number) }
-            func decode(_: Swift.UInt64.Type) -> Swift.UInt64 { Swift.UInt64(number) }
+            func decode(_: Swift.Double.Type) throws(Refusal) -> Swift.Double {
+                guard let number = fields.numbers[key] else { throw .unsupported }
+                return number
+            }
+            func decode(_: Swift.Bool.Type) throws(Refusal) -> Swift.Bool { throw .unsupported }
+            func decode(_: Swift.Float.Type) throws(Refusal) -> Swift.Float { throw .unsupported }
+            func decode(_: Swift.Int.Type) throws(Refusal) -> Swift.Int { throw .unsupported }
+            func decode(_: Swift.Int8.Type) throws(Refusal) -> Swift.Int8 { throw .unsupported }
+            func decode(_: Swift.Int16.Type) throws(Refusal) -> Swift.Int16 { throw .unsupported }
+            func decode(_: Swift.Int32.Type) throws(Refusal) -> Swift.Int32 { throw .unsupported }
+            func decode(_: Swift.Int64.Type) throws(Refusal) -> Swift.Int64 { throw .unsupported }
+            func decode(_: Swift.UInt.Type) throws(Refusal) -> Swift.UInt { throw .unsupported }
+            func decode(_: Swift.UInt8.Type) throws(Refusal) -> Swift.UInt8 { throw .unsupported }
+            func decode(_: Swift.UInt16.Type) throws(Refusal) -> Swift.UInt16 { throw .unsupported }
+            func decode(_: Swift.UInt32.Type) throws(Refusal) -> Swift.UInt32 { throw .unsupported }
+            func decode(_: Swift.UInt64.Type) throws(Refusal) -> Swift.UInt64 { throw .unsupported }
             func decode<T: Decodable>(_: T.Type) throws -> T { try T(from: self) }
         }
     }

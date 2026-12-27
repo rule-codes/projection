@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Projection/Projection.Viewport.swift init unseen",
+    "digest": "7b4f7e1072f47709-68eab0fa1e44b7d2",
+    "claim": "safe",
+    "reason": "This makes a value of an enum and calls nothing that can stop: a case of DecodingError with a Context, which stores the coding path and the text it is given. It accepts every path and every text.",
+    "writer": 9699
+  },
+  {
+    "place": "Sources/Projection/Projection.swift init unseen",
+    "digest": "934fce21d345f6fe-d199013d66cc37b1",
+    "claim": "safe",
+    "reason": "This makes a value of an enum and calls nothing that can stop: a case of DecodingError with a Context, which stores the coding path and the text it is given. It accepts every path and every text.",
+    "writer": 9699
+  }
+]

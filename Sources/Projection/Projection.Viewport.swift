@@ -28,19 +28,22 @@ extension Projection.Viewport {
 
     @inlinable
     public func point(_ normalized: Point<2, Scalar>) -> Point<2, Scalar> {
-        let across = x + (normalized.x + 1) / 2 * width
+        let one: Scalar = 1
+        let across = x + (normalized.x + one) / 2 * width
         switch direction {
-        case .downward: return Point(x: across, y: y + (1 - normalized.y) / 2 * height)
-        case .upward: return Point(x: across, y: y + (normalized.y + 1) / 2 * height)
+        case .downward: return Point(x: across, y: y + (one - normalized.y) / 2 * height)
+        case .upward: return Point(x: across, y: y + (normalized.y + one) / 2 * height)
         }
     }
 
     @inlinable
     public func normalized(_ point: Point<2, Scalar>) -> Point<2, Scalar> {
-        let across = 2 * (point.x - x) / width - 1
+        let one: Scalar = 1
+        let two: Scalar = 2
+        let across = two * (point.x - x) / width - one
         switch direction {
-        case .downward: return Point(x: across, y: 1 - 2 * (point.y - y) / height)
-        case .upward: return Point(x: across, y: 2 * (point.y - y) / height - 1)
+        case .downward: return Point(x: across, y: one - two * (point.y - y) / height)
+        case .upward: return Point(x: across, y: two * (point.y - y) / height - one)
         }
     }
 }
