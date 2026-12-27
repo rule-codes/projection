@@ -126,9 +126,9 @@ extension `Projection Tests` {
                 let clip = projection.clip(point)
                 for row in (0..<4) {
                     var expected = 0.0
-                    for column in (0..<3) { expected += rows[row][column] * point[Ordinal(UInt(column))] }
+                    for column in (0..<3) { expected += rows[row][column] * point.coordinates.components[column] }
                     expected += rows[row][3]
-                    #expect(clip[Ordinal(UInt(row))] == expected)
+                    #expect(clip.components[row] == expected)
                 }
             }
         }
