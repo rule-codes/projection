@@ -1,6 +1,6 @@
 extension Projection {
     @frozen
-    public enum Depth: String, Hashable, Sendable, CaseIterable {
+    public enum Depth: String, Hashable, CaseIterable {
         case symmetric
         case unit
     }
